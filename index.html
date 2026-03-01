@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Athenaeum — A Private Digital Archive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --ink:#0d0a07;
+  --smoke:#171210;
+  --card:#1e1812;
+  --card-hover:#231d16;
+  --parchment:#ede3ce;
+  --parchment-dim:#b8a88a;
+  --muted:#7a6a56;
+  --dim:#4a3e30;
+  --amber:#c8923a;
+  --gold:#d4a843;
+  --gold-light:#e0bc6a;
+  --border:rgba(200,146,58,0.15);
+  --border-hi:rgba(200,146,58,0.38);
+  --glow:rgba(212,168,67,0.08);
+  --pad:clamp(1.2rem,4vw,3rem);
+  --header-h:64px;
+  --radius:0px;
+  --transition:0.28s cubic-bezier(0.4,0,0.2,1);
+}
+
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+
+body{
+  background:var(--ink);
+  color:var(--parchment);
+  font-family:'Cormorant Garamond',Georgia,serif;
+  min-height:100vh;
+  overflow-x:hidden;
+  line-height:1.6;
+}
+
+/* Grain overlay */
+body::before{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  opacity:0.6;
+}
+
+/* Vignette */
+body::after{
+  content:'';position:fixed;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse 90% 90% at 50% 35%,transparent 25%,rgba(6,4,2,0.5) 100%);
+}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:var(--ink)}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+
+/* ════════════════════════════════
+   HEADER
+════════════════════════════════ */
+header{
+  position:sticky;top:0;z-index:600;
+  height:var(--header-h);
+  background:rgba(13,10,7,0.96);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,340px) minmax(0,1fr);
+  align-items:center;
+  padding:0 var(--pad);
+  gap:2rem;
+}
+
+.logo{
+  font-family:'Cinzel',serif;
+  font-size:clamp(0.72rem,1.1vw,0.88rem);
+  font-weight:600;
+  letter-spacing:0.24em;
+  color:var(--gold);
+  text-decoration:none;
+  white-space:nowrap;
+  line-height:1;
+  display:flex;flex-direction:column;gap:4px;
+}
+.logo small{
+  font-size:0.42rem;letter-spacing:0.38em;
+  color:var(--dim);font-weight:400;
+  text-transform:uppercase;
+}
+
+/* Search */
+.search-wrap{position:relative;width:100%}
+
+.search-icon{
+  position:absolute;left:0.85rem;top:50%;transform:translateY(-50%);
+  width:13px;height:13px;stroke:var(--dim);fill:none;stroke-width:2;
+  stroke-linecap:round;pointer-events:none;transition:stroke var(--transition);
+}
+.search-wrap:focus-within .search-icon{stroke:var(--amber)}
+
+.search-input{
+  width:100%;
+  background:rgba(255,255,255,0.025);
+  border:1px solid var(--border);
+  color:var(--parchment);
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.84rem;font-style:italic;letter-spacing:0.05em;
+  padding:0.5rem 2.4rem 0.5rem 2.3rem;
+  outline:none;
+  transition:border-color var(--transition),background var(--transition);
+  caret-color:var(--amber);
+}
+.search-input::placeholder{color:var(--dim);font-style:italic}
+.search-input:focus{border-color:rgba(200,146,58,0.45);background:rgba(200,146,58,0.03)}
+.search-input::-webkit-search-cancel-button{display:none}
+
+.search-clear{
+  position:absolute;right:0.7rem;top:50%;transform:translateY(-50%);
+  background:none;border:none;color:var(--dim);cursor:pointer;
+  font-size:0.75rem;line-height:1;padding:0.2rem;
+  opacity:0;pointer-events:none;transition:color var(--transition),opacity var(--transition);
+}
+.search-clear.visible{opacity:1;pointer-events:auto}
+.search-clear:hover{color:var(--parchment)}
+
+.search-results{
+  position:absolute;top:calc(100% + 8px);left:0;right:0;
+  background:#18140f;
+  border:1px solid var(--border-hi);
+  box-shadow:0 16px 48px rgba(0,0,0,0.7),0 4px 12px rgba(0,0,0,0.4);
+  display:none;z-index:800;
+  max-height:280px;overflow-y:auto;
+}
+.search-results.open{display:block}
+.s-result{
+  padding:0.7rem 1rem;
+  border-bottom:1px solid rgba(200,146,58,0.07);
+  cursor:pointer;transition:background var(--transition);
+}
+.s-result:last-child{border-bottom:none}
+.s-result:hover{background:rgba(200,146,58,0.06)}
+.s-result-title{font-family:'IM Fell English',serif;font-size:0.88rem;color:var(--parchment);line-height:1.2;margin-bottom:0.15rem}
+.s-result-meta{font-size:0.67rem;font-style:italic;color:var(--muted);letter-spacing:0.04em}
+.s-result-match{font-size:0.7rem;color:var(--amber);margin-top:0.18rem;font-style:italic;line-height:1.4}
+.s-empty{padding:1rem;font-size:0.78rem;font-style:italic;color:var(--dim);text-align:center}
+
+/* Nav */
+nav{
+  display:flex;align-items:center;justify-content:flex-end;
+  gap:clamp(0.8rem,1.4vw,1.5rem);
+}
+nav a{
+  font-family:'Cormorant Garamond',serif;
+  font-size:0.72rem;letter-spacing:0.18em;
+  color:var(--muted);text-decoration:none;text-transform:uppercase;
+  transition:color var(--transition);white-space:nowrap;
+}
+nav a:hover{color:var(--parchment-dim)}
+
+.btn-nav-cta{
+  font-family:'Cinzel',serif !important;
+  font-size:0.57rem !important;letter-spacing:0.18em !important;
+  color:var(--amber) !important;
+  border:1px solid var(--border-hi);
+  padding:0.44rem 0.95rem;
+  transition:background var(--transition),color var(--transition),border-color var(--transition) !important;
+}
+.btn-nav-cta:hover{background:rgba(200,146,58,0.1) !important;color:var(--gold) !important;border-color:rgba(200,146,58,0.55) !important}
+
+/* ════════════════════════════════
+   HERO
+════════════════════════════════ */
+.hero{
+  height:calc(100vh - var(--header-h));
+  min-height:480px;
+  display:grid;
+  grid-template-columns:1fr 1px 1fr;
+  align-items:center;
+  padding:0 var(--pad);
+  max-width:1300px;margin:0 auto;
+  position:relative;z-index:3;
+}
+
+.hero-divider{
+  height:50%;align-self:center;
+  background:linear-gradient(to bottom,transparent,var(--border),transparent);
+  margin:0 clamp(2rem,4vw,4.5rem);
+}
+
+.hero-left{padding:2.5rem 0;animation:fadeUp 0.7s ease both}
+
+.eyebrow{
+  font-size:0.58rem;letter-spacing:0.5em;color:var(--amber);
+  text-transform:uppercase;margin-bottom:1.8rem;
+  display:flex;align-items:center;gap:0.8rem;
+}
+.eyebrow::before{content:'';width:2rem;height:1px;background:var(--amber);opacity:0.45}
+
+.hero-left h1{
+  font-family:'IM Fell English',serif;
+  font-size:clamp(2rem,3.8vw,3.6rem);
+  line-height:1.06;color:var(--parchment);
+  margin-bottom:1.4rem;
+  letter-spacing:-0.01em;
+}
+.hero-left h1 em{color:var(--gold);font-style:italic}
+
+.hero-left p{
+  font-size:clamp(0.9rem,1.2vw,1.02rem);
+  line-height:1.9;color:var(--muted);font-style:italic;
+  max-width:38ch;margin-bottom:2.4rem;
+}
+
+.hero-stats{
+  display:flex;gap:2.2rem;
+  padding-top:1.8rem;
+  border-top:1px solid var(--border);
+}
+.stat-num{
+  display:block;font-family:'Cinzel',serif;
+  font-size:clamp(1.2rem,2vw,1.55rem);
+  color:var(--gold);line-height:1;margin-bottom:0.3rem;
+}
+.stat-label{font-size:0.57rem;letter-spacing:0.22em;color:var(--dim);text-transform:uppercase}
+
+.hero-right{
+  padding:2.5rem 0;display:flex;flex-direction:column;gap:2rem;
+  animation:fadeUp 0.7s 0.1s ease both;
+}
+
+.hero-quote{
+  font-family:'IM Fell English',serif;
+  font-size:clamp(0.88rem,1.3vw,1.05rem);
+  font-style:italic;line-height:1.8;
+  color:rgba(237,227,206,0.32);
+  border-left:2px solid rgba(200,146,58,0.22);
+  padding-left:1.2rem;
+  transition:color var(--transition);
+}
+.hero-quote:hover{color:rgba(237,227,206,0.56)}
+.hero-quote cite{
+  display:block;margin-top:0.5rem;
+  font-size:0.62rem;letter-spacing:0.18em;
+  color:var(--dim);font-style:normal;text-transform:uppercase;
+}
+
+.scroll-cue{
+  font-size:0.56rem;letter-spacing:0.38em;color:var(--dim);
+  text-transform:uppercase;display:flex;align-items:center;gap:0.6rem;
+  margin-top:0.4rem;user-select:none;
+}
+.scroll-cue::after{content:'';width:1px;height:2.2rem;background:linear-gradient(to bottom,var(--dim),transparent)}
+
+/* ════════════════════════════════
+   SECTION LABELS
+════════════════════════════════ */
+.section-head{
+  max-width:1300px;margin:0 auto;
+  padding:3rem var(--pad) 1.6rem;
+  display:flex;align-items:center;gap:1.4rem;
+  position:relative;z-index:3;
+}
+.section-head h2{
+  font-family:'Cinzel',serif;font-size:0.64rem;
+  letter-spacing:0.44em;color:var(--muted);text-transform:uppercase;
+  white-space:nowrap;
+}
+.section-head .rule{flex:1;height:1px;background:linear-gradient(to right,var(--border),transparent)}
+
+.section-divider{
+  max-width:1300px;margin:0 auto;
+  padding:0 var(--pad);
+  border-top:1px solid var(--border);
+  position:relative;z-index:3;
+}
+
+/* ════════════════════════════════
+   BOOK GRID
+════════════════════════════════ */
+.library{
+  max-width:1300px;margin:0 auto;
+  padding:0 var(--pad) 4rem;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1px;
+  background:var(--border);
+  position:relative;z-index:3;
+}
+.library .book-card{
+  /* cards sit on top of the background gap colour */
+  margin:0;
+}
+
+.book-card{
+  background:var(--card);
+  cursor:pointer;
+  transition:background var(--transition),transform var(--transition),box-shadow var(--transition);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+  outline:none;
+  border:none;
+  /* gap lines via box-shadow trick instead of border */
+}
+.book-card:focus-visible{outline:1px solid var(--amber);outline-offset:-1px}
+.book-card:hover{background:var(--card-hover);z-index:2}
+.book-card:hover .read-btn{color:var(--parchment-dim)}
+
+/* colour spine on left edge */
+.spine{
+  position:absolute;left:0;top:0;bottom:0;width:3px;
+  transition:width var(--transition);
+}
+.book-card:hover .spine{width:4px}
+
+/* cover area */
+.book-cover{
+  height:120px;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:1rem 1.4rem 1rem 1.7rem;
+}
+.cover-glyph{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:3.5rem;opacity:0.06;user-select:none;pointer-events:none;
+  transition:opacity var(--transition),transform var(--transition);
+}
+.book-card:hover .cover-glyph{opacity:0.1;transform:scale(1.06)}
+.cover-title{
+  font-family:'IM Fell English',serif;font-size:0.92rem;font-style:italic;
+  text-align:center;line-height:1.45;color:rgba(237,227,206,0.4);
+  position:relative;z-index:1;
+  transition:color var(--transition);
+}
+.book-card:hover .cover-title{color:rgba(237,227,206,0.6)}
+
+/* body */
+.book-body{
+  padding:1rem 1.2rem 1.1rem 1.6rem;
+  border-top:1px solid var(--border);
+  display:flex;flex-direction:column;gap:0.35rem;flex:1;
+}
+.book-title{
+  font-family:'IM Fell English',serif;font-size:0.95rem;
+  color:var(--parchment);line-height:1.2;
+}
+.book-author{font-size:0.68rem;color:var(--muted);font-style:italic;letter-spacing:0.02em}
+.book-desc{
+  font-size:0.78rem;color:rgba(122,106,86,0.8);
+  line-height:1.7;flex:1;margin-top:0.08rem;
+}
+.book-footer{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:0.6rem;padding-top:0.6rem;
+  border-top:1px solid rgba(200,146,58,0.08);
+}
+.tag{
+  font-size:0.55rem;letter-spacing:0.22em;color:var(--amber);
+  text-transform:uppercase;border:1px solid rgba(200,146,58,0.25);
+  padding:0.14rem 0.48rem;
+}
+.read-btn{
+  font-family:'Cormorant Garamond',serif;font-size:0.7rem;
+  letter-spacing:0.12em;color:var(--dim);text-transform:uppercase;
+  background:none;border:none;cursor:pointer;
+  text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:rgba(74,62,48,0.5);
+  transition:color var(--transition);
+}
+
+/* Full-text badge */
+.badge-full{
+  position:absolute;top:0.65rem;right:0.65rem;z-index:2;
+  font-family:'Cinzel',serif;font-size:0.44rem;letter-spacing:0.22em;
+  text-transform:uppercase;color:var(--ink);
+  background:linear-gradient(120deg,var(--amber),var(--gold));
+  padding:0.2rem 0.48rem;pointer-events:none;
+}
+
+/* ════════════════════════════════
+   FOOTER
+════════════════════════════════ */
+footer{
+  border-top:1px solid var(--border);
+  padding:2rem var(--pad);
+  display:flex;justify-content:space-between;align-items:center;
+  gap:1.5rem;flex-wrap:wrap;
+  position:relative;z-index:3;
+  background:var(--ink);
+}
+footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
+.footer-mark{
+  font-family:'Cinzel',serif;font-size:0.55rem;
+  letter-spacing:0.32em;color:var(--dim);opacity:0.38;white-space:nowrap;
+}
+
+/* ════════════════════════════════
+   MODAL
+════════════════════════════════ */
+.overlay{
+  position:fixed;inset:0;z-index:1000;
+  background:rgba(6,4,2,0.86);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  padding:var(--pad);
+  opacity:0;pointer-events:none;
+  transition:opacity var(--transition);
+}
+.overlay.open{opacity:1;pointer-events:auto}
+
+.modal{
+  background:var(--smoke);
+  border:1px solid var(--border-hi);
+  width:100%;max-width:680px;
+  max-height:calc(100vh - 3rem);
+  display:flex;flex-direction:column;
+  position:relative;
+  transform:translateY(14px) scale(0.988);
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 32px 80px rgba(0,0,0,0.75),0 8px 24px rgba(0,0,0,0.4);
+}
+.overlay.open .modal{transform:none}
+
+/* Gold top rule */
+.modal::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,transparent 5%,var(--amber) 40%,var(--gold) 60%,transparent 95%);
+}
+
+.modal-close{
+  position:absolute;top:0.85rem;right:0.85rem;z-index:10;
+  background:none;border:none;width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.78rem;font-family:sans-serif;
+  color:var(--dim);cursor:pointer;
+  transition:color var(--transition),background var(--transition);
+}
+.modal-close:hover{color:var(--parchment);background:rgba(255,255,255,0.04)}
+
+.modal-scroll{overflow-y:auto;flex:1}
+.modal-scroll::-webkit-scrollbar{width:2px}
+.modal-scroll::-webkit-scrollbar-thumb{background:var(--dim)}
+
+.modal-head{
+  padding:2rem 2.4rem 1.5rem;
+  border-bottom:1px solid var(--border);
+}
+.modal-tag{font-size:0.58rem;letter-spacing:0.38em;color:var(--amber);text-transform:uppercase;margin-bottom:0.75rem}
+.modal-title{
+  font-family:'IM Fell English',serif;
+  font-size:clamp(1.35rem,2.6vw,1.85rem);
+  color:var(--parchment);line-height:1.1;margin-bottom:0.3rem;
+}
+.modal-author{font-size:0.8rem;font-style:italic;color:var(--muted)}
+
+.modal-body{padding:1.6rem 2.4rem 0}
+
+.modal-excerpt{
+  font-size:0.96rem;line-height:1.9;
+  color:rgba(237,227,206,0.62);font-style:italic;
+  border-left:2px solid rgba(200,146,58,0.3);
+  padding-left:1.2rem;margin-bottom:1.4rem;
+}
+
+/* Faded preview text */
+.modal-preview{
+  font-size:0.88rem;line-height:2;
+  color:rgba(237,227,206,0.4);
+  white-space:pre-line;padding-bottom:1rem;
+  mask-image:linear-gradient(to bottom,black 50%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,black 50%,transparent 100%);
+}
+
+/* Full readable text */
+.modal-full-text{padding-bottom:1rem}
+.full-label{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  font-family:'Cinzel',serif;font-size:0.54rem;
+  letter-spacing:0.26em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:1.2rem;
+}
+.full-label::before{content:'';display:inline-block;width:1.4rem;height:1px;background:var(--gold);opacity:0.45}
+
+.modal-full-text h3{
+  font-family:'Cinzel',serif;font-size:0.66rem;
+  letter-spacing:0.3em;color:var(--amber);text-transform:uppercase;
+  margin:2rem 0 0.9rem;padding-top:1.6rem;
+  border-top:1px solid var(--border);
+}
+.modal-full-text h3:first-of-type{border-top:none;padding-top:0;margin-top:0}
+.modal-full-text p{
+  font-size:0.92rem;line-height:2.05;
+  color:rgba(237,227,206,0.68);
+  margin-bottom:1.2rem;
+}
+
+/* Conservancy CTA */
+.conservancy{
+  margin:0 2.4rem 2.2rem;
+  border:1px solid var(--border-hi);
+  padding:1.6rem;text-align:center;
+  position:relative;
+  background:linear-gradient(135deg,rgba(200,146,58,0.04),transparent 60%);
+}
+.conservancy::before{
+  content:'✦';position:absolute;top:-0.58rem;left:50%;
+  transform:translateX(-50%);
+  background:var(--smoke);padding:0 0.5rem;
+  color:var(--amber);font-size:0.6rem;
+}
+.conservancy h3{
+  font-family:'Cinzel',serif;font-size:0.72rem;
+  letter-spacing:0.3em;color:var(--gold);margin-bottom:0.5rem;
+}
+.conservancy p{
+  font-size:0.8rem;font-style:italic;color:var(--muted);
+  line-height:1.75;margin-bottom:1.3rem;
+  max-width:40ch;margin-left:auto;margin-right:auto;
+}
+.cta-btn{
+  display:inline-block;
+  font-family:'Cinzel',serif;font-size:0.64rem;
+  letter-spacing:0.26em;text-transform:uppercase;text-decoration:none;
+  color:var(--ink);
+  background:linear-gradient(125deg,var(--amber),var(--gold));
+  border:none;cursor:pointer;
+  padding:0.85rem 2rem;
+  transition:box-shadow var(--transition),transform var(--transition),filter var(--transition);
+  box-shadow:0 4px 20px rgba(200,146,58,0.25);
+}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(200,146,58,0.42);filter:brightness(1.05)}
+.cta-sub{display:block;margin-top:0.6rem;font-size:0.62rem;color:rgba(122,106,86,0.5);letter-spacing:0.1em}
+
+/* ════════════════════════════════
+   PAYMENT MODAL
+════════════════════════════════ */
+.pay-overlay{
+  position:fixed;inset:0;z-index:2000;
+  background:rgba(6,4,2,0.92);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  display:flex;align-items:center;justify-content:center;
+  padding:1.5rem;
+  opacity:0;pointer-events:none;
+  transition:opacity var(--transition);
+}
+.pay-overlay.open{opacity:1;pointer-events:auto}
+
+.pay-modal{
+  background:var(--smoke);
+  border:1px solid var(--border-hi);
+  width:100%;max-width:400px;
+  max-height:calc(100vh - 3rem);
+  overflow-y:auto;position:relative;
+  transform:translateY(14px) scale(0.988);
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 32px 80px rgba(0,0,0,0.8);
+}
+.pay-overlay.open .pay-modal{transform:none}
+.pay-modal::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(to right,transparent 5%,var(--gold) 40%,var(--gold-light) 60%,transparent 95%);
+}
+
+.pay-close{
+  position:absolute;top:0.85rem;right:0.85rem;
+  background:none;border:none;width:28px;height:28px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.78rem;font-family:sans-serif;
+  color:var(--dim);cursor:pointer;
+  transition:color var(--transition),background var(--transition);
+}
+.pay-close:hover{color:var(--parchment);background:rgba(255,255,255,0.04)}
+
+.pay-head{
+  padding:1.8rem 2rem 1.3rem;
+  border-bottom:1px solid var(--border);text-align:center;
+}
+.pay-head h3{
+  font-family:'Cinzel',serif;font-size:0.78rem;
+  letter-spacing:0.3em;color:var(--gold);margin-bottom:0.45rem;
+}
+.pay-head p{font-size:0.78rem;font-style:italic;color:var(--muted);line-height:1.7}
+
+.pay-body{padding:1.6rem 2rem 1.8rem}
+
+.pay-steps{list-style:none;display:flex;flex-direction:column;gap:0.85rem;margin-bottom:1.6rem}
+.pay-steps li{display:flex;align-items:flex-start;gap:0.85rem}
+.step-num{
+  font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.12em;
+  color:var(--ink);
+  background:linear-gradient(135deg,var(--amber),var(--gold));
+  width:1.45rem;height:1.45rem;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:0.08rem;
+}
+.step-text{font-size:0.82rem;color:var(--muted);line-height:1.6}
+.step-text strong{
+  display:block;font-family:'Cinzel',serif;
+  font-size:0.6rem;letter-spacing:0.16em;
+  color:var(--parchment-dim);margin-bottom:0.18rem;font-weight:400;
+}
+
+.pay-detail{
+  background:rgba(200,146,58,0.05);
+  border:1px solid var(--border-hi);
+  padding:1.1rem 1.3rem;margin-bottom:1.5rem;position:relative;
+}
+.pay-detail::before{
+  content:'✦';position:absolute;top:-0.55rem;left:50%;
+  transform:translateX(-50%);background:var(--smoke);padding:0 0.4rem;
+  color:var(--amber);font-size:0.58rem;
+}
+.pay-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  padding:0.3rem 0;border-bottom:1px solid rgba(200,146,58,0.07);
+}
+.pay-row:last-child{border-bottom:none;padding-bottom:0}
+.pay-key{font-family:'Cinzel',serif;font-size:0.55rem;letter-spacing:0.2em;color:var(--dim);text-transform:uppercase}
+.pay-val{font-family:'IM Fell English',serif;font-size:0.92rem;color:var(--parchment);letter-spacing:0.04em}
+
+.copy-btn{
+  width:100%;font-family:'Cinzel',serif;
+  font-size:0.64rem;letter-spacing:0.24em;text-transform:uppercase;
+  color:var(--ink);
+  background:linear-gradient(125deg,var(--amber),var(--gold));
+  border:none;padding:0.88rem;cursor:pointer;
+  transition:box-shadow var(--transition),transform var(--transition),filter var(--transition),background 0.4s;
+  box-shadow:0 4px 20px rgba(200,146,58,0.25);
+}
+.copy-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(200,146,58,0.4);filter:brightness(1.05)}
+.copy-btn.copied{background:linear-gradient(125deg,#3a6a42,#4a8a52);color:#fff;filter:none}
+
+.pay-note{margin-top:0.9rem;font-size:0.68rem;font-style:italic;color:var(--dim);text-align:center;line-height:1.65}
+
+/* ════════════════════════════════
+   ANIMATIONS
+════════════════════════════════ */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.library .book-card{
+  animation:fadeUp 0.55s ease both;
+  animation-delay:calc(var(--i,0) * 0.06s);
+}
+.library .book-card:nth-child(1){--i:1}
+.library .book-card:nth-child(2){--i:2}
+.library .book-card:nth-child(3){--i:3}
+.library .book-card:nth-child(4){--i:4}
+.library .book-card:nth-child(5){--i:5}
+.library .book-card:nth-child(6){--i:6}
+
+/* ════════════════════════════════
+   RESPONSIVE
+════════════════════════════════ */
+@media(max-width:1000px){
+  .library{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:760px){
+  header{grid-template-columns:1fr auto}
+  .search-wrap{display:none}
+  .hero{
+    grid-template-columns:1fr;height:auto;
+    padding-top:3rem;padding-bottom:3.5rem;gap:2.5rem;
+  }
+  .hero-divider{display:none}
+  .hero-right{border-top:1px solid var(--border);padding-top:2rem}
+  .scroll-cue{display:none}
+  .hide-sm{display:none}
+}
+
+@media(max-width:520px){
+  .library{grid-template-columns:1fr}
+  .modal-head,.modal-body{padding-left:1.2rem;padding-right:1.2rem}
+  .conservancy{margin-left:1.2rem;margin-right:1.2rem}
+  .pay-body{padding:1.3rem 1.2rem 1.5rem}
+  .pay-head{padding:1.5rem 1.2rem 1.1rem}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:0.01ms !important;transition-duration:0.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <a href="#" class="logo">
+    THE ATHENAEUM
+    <small>Est. MDCCCLXXXVII · Private Digital Archive</small>
+  </a>
+
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" type="text"
+      placeholder="Search the stacks…" autocomplete="off" spellcheck="false" aria-label="Search archive">
+    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="22" y2="22"></line>
+    </svg>
+    <button class="search-clear" id="searchClear" aria-label="Clear search">✕</button>
+    <div class="search-results" id="searchResults" role="listbox"></div>
+  </div>
+
+  <nav>
+    <a href="#" class="hide-sm">Stacks</a>
+    <a href="#" class="hide-sm">Collections</a>
+    <a href="#" class="hide-sm">About</a>
+    <a href="#" class="btn-nav-cta" id="headerDonate">Preserve</a>
+  </nav>
+</header>
+
+<!-- ══ HERO ══ -->
+<section class="hero" aria-label="Introduction">
+  <div class="hero-left">
+    <div class="eyebrow">Private Digital Archive</div>
+    <h1>A sanctuary<br>for the <em>forgotten</em><br>&amp; the rare.</h1>
+    <p>The Athenaeum houses texts that time has threatened to erase — curated manuscripts, obscure treatises, and works of quiet genius. Freely accessible. In need of preservation.</p>
+    <div class="hero-stats">
+      <div><span class="stat-num">2,847</span><span class="stat-label">Archived Texts</span></div>
+      <div><span class="stat-num">143</span><span class="stat-label">Collections</span></div>
+      <div><span class="stat-num">XII</span><span class="stat-label">Years Active</span></div>
+    </div>
+  </div>
+
+  <div class="hero-divider" aria-hidden="true"></div>
+
+  <div class="hero-right">
+    <blockquote class="hero-quote">
+      A library is not a luxury but one of the necessities of life.
+      <cite>— Henry Ward Beecher</cite>
+    </blockquote>
+    <blockquote class="hero-quote">
+      I have always imagined that Paradise will be a kind of library.
+      <cite>— Jorge Luis Borges</cite>
+    </blockquote>
+    <blockquote class="hero-quote">
+      The reading of all good books is like a conversation with the finest minds of past centuries.
+      <cite>— René Descartes</cite>
+    </blockquote>
+    <div class="scroll-cue" aria-hidden="true">Scroll to the Stacks</div>
+  </div>
+</section>
+
+<!-- ══ SECTION: RECENTLY CATALOGUED ══ -->
+<div class="section-head"><h2>Recently Catalogued</h2><div class="rule"></div></div>
+
+<div class="library" role="list">
+
+  <article class="book-card" role="listitem" onclick="openBook('umbra')" tabindex="0" aria-label="Open De Umbra et Luce">
+    <div class="spine" style="background:linear-gradient(to bottom,#8b3a2a,#4a1e12)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#1c1208,#251810)">
+      <div class="cover-glyph">🜁</div>
+      <div class="cover-title">De Umbra<br>et Luce</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">De Umbra et Luce</div>
+      <div class="book-author">Attrib. Brother Anselm of Cologne, c. 1312</div>
+      <div class="book-desc">A fragmented meditation on darkness as a precondition for understanding light — theological, alchemical, and quietly heretical.</div>
+      <div class="book-footer">
+        <span class="tag">Theology</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('cartography')" tabindex="0" aria-label="Open The Cartography of Grief">
+    <div class="spine" style="background:linear-gradient(to bottom,#3a5a4a,#1a2d22)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#101812,#182010)">
+      <div class="cover-glyph">🜃</div>
+      <div class="cover-title">The Cartography<br>of Grief</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">The Cartography of Grief</div>
+      <div class="book-author">E. Voss · Privately Published, Vienna, 1891</div>
+      <div class="book-desc">Thirty-one letters never sent, bound together and annotated by an unknown hand decades after the author's death.</div>
+      <div class="book-footer">
+        <span class="tag">Correspondence</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('meridian')" tabindex="0" aria-label="Open Meridian Notes">
+    <div class="spine" style="background:linear-gradient(to bottom,#5a4a1a,#30280a)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#1a1808,#22200e)">
+      <div class="cover-glyph">🜂</div>
+      <div class="cover-title">Meridian<br>Notes</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">Meridian Notes</div>
+      <div class="book-author">Captain H. Alderton, R.N., 1867</div>
+      <div class="book-desc">Field observations from a naval survey of uncharted coastline — interspersed with increasingly personal, increasingly strange asides.</div>
+      <div class="book-footer">
+        <span class="tag">Exploration</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('silence')" tabindex="0" aria-label="Open On the Uses of Silence">
+    <div class="spine" style="background:linear-gradient(to bottom,#3a2a4a,#1e1428)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#130e1c,#1c1428)">
+      <div class="cover-glyph">🜄</div>
+      <div class="cover-title">On the Uses<br>of Silence</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">On the Uses of Silence</div>
+      <div class="book-author">Sister Marguerite d'Arc, Unpublished, c. 1780</div>
+      <div class="book-desc">A Carmelite mystic's manual on contemplative practice — confiscated, hidden, and rediscovered inside a convent wall in 1933.</div>
+      <div class="book-footer">
+        <span class="tag">Mysticism</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('fever')" tabindex="0" aria-label="Open The Fever Journals">
+    <div class="spine" style="background:linear-gradient(to bottom,#5a3a1a,#30200a)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#1c1408,#251c0e)">
+      <div class="cover-glyph">☿</div>
+      <div class="cover-title">The Fever<br>Journals</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">The Fever Journals</div>
+      <div class="book-author">Anonymous [attrib. T. Hargreave], 1902</div>
+      <div class="book-desc">Written during a months-long illness in a Tangier hotel. Philosophy, hallucination, and clarity in equal measure.</div>
+      <div class="book-footer">
+        <span class="tag">Journal</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('atlas')" tabindex="0" aria-label="Open An Atlas of Interior Countries">
+    <div class="spine" style="background:linear-gradient(to bottom,#2a3a5a,#141e30)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#0e1220,#141a2c)">
+      <div class="cover-glyph">✦</div>
+      <div class="cover-title">An Atlas of<br>Interior Countries</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">An Atlas of Interior Countries</div>
+      <div class="book-author">Prof. A. Wren · Miskatonic Univ. Press, 1948</div>
+      <div class="book-desc">A psychological geography — mapping states of mind as territories, with footnotes more unsettling than the text itself.</div>
+      <div class="book-footer">
+        <span class="tag">Psychology</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ══ SECTION: COMPLETE TEXTS ══ -->
+<div class="section-divider"></div>
+<div class="section-head"><h2>Complete Texts — Fully Readable</h2><div class="rule"></div></div>
+
+<div class="library" role="list">
+
+  <article class="book-card" role="listitem" onclick="openBook('wormwood')" tabindex="0" aria-label="Open The Wormwood Apothecary">
+    <div class="badge-full">Full Text</div>
+    <div class="spine" style="background:linear-gradient(to bottom,#4a6a2a,#28401a)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#121a08,#1c2810)">
+      <div class="cover-glyph">🌿</div>
+      <div class="cover-title">The Wormwood<br>Apothecary</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">The Wormwood Apothecary</div>
+      <div class="book-author">Helena Faust, Herbalist · Leipzig, 1743</div>
+      <div class="book-desc">A complete herbal compendium of 41 plants considered dangerous, sacred, or both — with recipes, warnings, and personal testimony.</div>
+      <div class="book-footer">
+        <span class="tag">Herbalism</span>
+        <button class="read-btn">Read Full Text →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('dreamer')" tabindex="0" aria-label="Open The Dreamer's Codex">
+    <div class="badge-full">Full Text</div>
+    <div class="spine" style="background:linear-gradient(to bottom,#4a2a5a,#281430)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#120a1c,#1c1028)">
+      <div class="cover-glyph">☽</div>
+      <div class="cover-title">The Dreamer's<br>Codex</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">The Dreamer's Codex</div>
+      <div class="book-author">Unknown · Byzantine, c. 9th Century</div>
+      <div class="book-desc">A manual on interpreting dreams of prophetic weight — categorized by symbol, emotion, and celestial hour.</div>
+      <div class="book-footer">
+        <span class="tag">Oneirology</span>
+        <button class="read-btn">Read Full Text →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('seven')" tabindex="0" aria-label="Open Seven Letters to a Young Stoic">
+    <div class="badge-full">Full Text</div>
+    <div class="spine" style="background:linear-gradient(to bottom,#6a3a1a,#401e0a)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#1e1008,#2c1810)">
+      <div class="cover-glyph">𝌆</div>
+      <div class="cover-title">Seven Letters<br>to a Young Stoic</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">Seven Letters to a Young Stoic</div>
+      <div class="book-author">Marcus Pellucidus · Rome, c. 155 AD</div>
+      <div class="book-desc">Seven letters of philosophical counsel, recovered from the ruins of a bathhouse library in Ostia and translated anew from the Latin.</div>
+      <div class="book-footer">
+        <span class="tag">Philosophy</span>
+        <button class="read-btn">Read Full Text →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('pale')" tabindex="0" aria-label="Open The Pale Cartographer">
+    <div class="badge-full">Full Text</div>
+    <div class="spine" style="background:linear-gradient(to bottom,#3a3a5a,#1e1e38)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#0e0e1c,#161628)">
+      <div class="cover-glyph">❄</div>
+      <div class="cover-title">The Pale<br>Cartographer</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">The Pale Cartographer</div>
+      <div class="book-author">Ingrid Solås · Oslo, 1919</div>
+      <div class="book-desc">A novella-length diary of a cartographer mapping the Norwegian interior during a winter of total isolation — and transformation.</div>
+      <div class="book-footer">
+        <span class="tag">Fiction</span>
+        <button class="read-btn">Read Full Text →</button>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ══ SECTION: FRAGMENTS ══ -->
+<div class="section-divider"></div>
+<div class="section-head"><h2>Fragments &amp; Curiosities</h2><div class="rule"></div></div>
+
+<div class="library" role="list">
+
+  <article class="book-card" role="listitem" onclick="openBook('ossuary')" tabindex="0" aria-label="Open Notes from the Ossuary">
+    <div class="spine" style="background:linear-gradient(to bottom,#5a5a3a,#303020)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#181810,#222218)">
+      <div class="cover-glyph">💀</div>
+      <div class="cover-title">Notes from<br>the Ossuary</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">Notes from the Ossuary</div>
+      <div class="book-author">Brother Clement · Sedlec, c. 1650</div>
+      <div class="book-desc">Meditations composed while cataloguing the bones in the Sedlec Ossuary — on mortality, beauty, and the patience required of the dead.</div>
+      <div class="book-footer">
+        <span class="tag">Meditation</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('alchemy')" tabindex="0" aria-label="Open The Fifth Operation">
+    <div class="spine" style="background:linear-gradient(to bottom,#6a4a1a,#40280a)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#1e1408,#2c1e0e)">
+      <div class="cover-glyph">⚗</div>
+      <div class="cover-title">The Fifth<br>Operation</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">The Fifth Operation</div>
+      <div class="book-author">Unknown Alchemist · Prague, c. 1580</div>
+      <div class="book-desc">A single folio describing a laboratory procedure for which no known antecedent exists — and no known result has ever been recorded.</div>
+      <div class="book-footer">
+        <span class="tag">Alchemy</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('correspondence')" tabindex="0" aria-label="Open The Unsolicited Correspondence">
+    <div class="spine" style="background:linear-gradient(to bottom,#2a4a3a,#142818)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#0c1610,#141e16)">
+      <div class="cover-glyph">✉</div>
+      <div class="cover-title">The Unsolicited<br>Correspondence</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">The Unsolicited Correspondence</div>
+      <div class="book-author">Various · Collected 1910–1938</div>
+      <div class="book-desc">Twenty-three letters received by the Royal Geographical Society from unknown persons, describing places that appear on no map.</div>
+      <div class="book-footer">
+        <span class="tag">Geography</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('clock')" tabindex="0" aria-label="Open A Treatise on Stopped Clocks">
+    <div class="spine" style="background:linear-gradient(to bottom,#5a3a3a,#301818)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#1c1010,#281616)">
+      <div class="cover-glyph">⌛</div>
+      <div class="cover-title">A Treatise on<br>Stopped Clocks</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">A Treatise on Stopped Clocks</div>
+      <div class="book-author">Dr. P. Vanek · Prague, 1887</div>
+      <div class="book-desc">A physician's inquiry into clocks stopping at the moment of death — statistical, anecdotal, and increasingly personal.</div>
+      <div class="book-footer">
+        <span class="tag">Inquiry</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+  <article class="book-card" role="listitem" onclick="openBook('marginalia')" tabindex="0" aria-label="Open Collected Marginalia">
+    <div class="spine" style="background:linear-gradient(to bottom,#3a2a1a,#201408)"></div>
+    <div class="book-cover" style="background:linear-gradient(155deg,#120e08,#1c1610)">
+      <div class="cover-glyph">✍</div>
+      <div class="cover-title">Collected<br>Marginalia</div>
+    </div>
+    <div class="book-body">
+      <div class="book-title">Collected Marginalia, 1400–1900</div>
+      <div class="book-author">Various · Assembled by the Athenaeum</div>
+      <div class="book-desc">Notes, arguments, drawings, and confessions written in the margins of books by readers across five centuries.</div>
+      <div class="book-footer">
+        <span class="tag">Miscellany</span>
+        <button class="read-btn">Read Archive →</button>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <p>All texts reproduced for archival and scholarly purposes.<br>The Athenaeum makes no claim of ownership over any archived work.</p>
+  <div class="footer-mark">THE ATHENAEUM · MDCCCLXXXVII</div>
+</footer>
+
+<!-- ══ BOOK MODAL ══ -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="Book detail">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <div class="modal-scroll" id="modalScroll">
+      <div class="modal-head">
+        <div class="modal-tag" id="mTag"></div>
+        <div class="modal-title" id="mTitle"></div>
+        <div class="modal-author" id="mAuthor"></div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-excerpt" id="mExcerpt"></div>
+        <div id="mContent"></div>
+      </div>
+      <div class="conservancy">
+        <h3>Preserve This Archive</h3>
+        <p>The Athenaeum is sustained entirely through the generosity of its readers. Your contribution ensures these texts endure for future scholars.</p>
+        <button class="cta-btn" id="modalDonate">Support the Conservancy</button>
+        <span class="cta-sub">Via M-Pesa · Any amount welcome</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAYMENT MODAL ══ -->
+<div class="pay-overlay" id="payOverlay" role="dialog" aria-modal="true" aria-label="Support the archive">
+  <div class="pay-modal">
+    <button class="pay-close" id="payClose" aria-label="Close">✕</button>
+    <div class="pay-head">
+      <h3>Preserve the Archive</h3>
+      <p>Support the Athenaeum with any amount via M-Pesa.<br>No account required — three simple steps.</p>
+    </div>
+    <div class="pay-body">
+      <ul class="pay-steps">
+        <li>
+          <span class="step-num">1</span>
+          <span class="step-text"><strong>Open M-Pesa</strong>Dial *334# or open the M-Pesa app on your phone.</span>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <span class="step-text"><strong>Send Money</strong>Select Send Money → enter the number below → any amount.</span>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <span class="step-text"><strong>Confirm</strong>Enter your M-Pesa PIN. You will receive an SMS confirmation.</span>
+        </li>
+      </ul>
+      <div class="pay-detail">
+        <div class="pay-row">
+          <span class="pay-key">Send To</span>
+          <span class="pay-val" id="payPhone">0700 000 000</span>
+        </div>
+        <div class="pay-row">
+          <span class="pay-key">Name</span>
+          <span class="pay-val" id="payName">The Athenaeum</span>
+        </div>
+        <div class="pay-row">
+          <span class="pay-key">Reference</span>
+          <span class="pay-val">Archive</span>
+        </div>
+      </div>
+      <button class="copy-btn" id="copyBtn">Copy Number to Clipboard</button>
+      <p class="pay-note">Every contribution — however small — keeps these texts alive.<br>The archive thanks you.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── CONFIG ── */
+const MPESA_NUMBER = '0700 000 000';
+const MPESA_NAME   = 'The Athenaeum';
+
+/* ── DATA ── */
+const BOOKS = {
+  umbra:{tag:'Theology · c. 1312',full:false,title:'De Umbra et Luce',author:'Attributed to Brother Anselm of Cologne',
+    excerpt:'For it is written that God separated the light from the darkness — yet the scripture does not say he destroyed the dark. It persists. It was permitted to persist. And in this permission lies the whole mystery of creation.',
+    text:`The manuscript came to us in fragments — seventeen vellum sheets pressed between the pages of a Flemish Bible seized during the dissolution of the Cologne monastery of St. Gereon. Three sheets remain entirely illegible, consumed by water damage or deliberate erasure. We cannot be certain which.
+
+What survives is remarkable. Brother Anselm, if indeed it was Anselm, possessed a theology unlike anything sanctioned by Rome. For him, darkness was not the enemy of the divine but its complement. Shadow, he argues, is what makes form visible. Without contrast, the created world would be a blaze of undifferentiated light — and what can be known in such a blaze? Nothing. Everything requires its shadow.
+
+The heresy, if we call it that, is subtle. He never denies the goodness of God. He only asks what that goodness requires — and concludes it requires the condition of its own negation.
+
+[Three sheets missing]
+
+...and so the candle does not illuminate the room by destroying the dark corners but by drawing our attention to what stands nearest the flame. The philosopher who seeks total illumination will find, at the end of his seeking, only blindness. It is the person who learns to see by candlelight who learns to see at all.
+
+[Fragment ends]`},
+
+  cartography:{tag:'Correspondence · 1891',full:false,title:'The Cartography of Grief',author:'E. Voss · Privately Published, Vienna',
+    excerpt:'I write to you as I always have — in the full knowledge that you will not receive this letter, and in the strange comfort that provides.',
+    text:`The thirty-one letters of E. Voss were discovered among the estate of a Viennese bookseller in 1934, bound with brown cord and labeled only "nicht abschicken" — do not send. The recipient's identity remains unknown. The gender of the author is disputed.
+
+What is certain is that these letters span approximately four years, tracing with extraordinary precision the particular geography of loss. Not grief in its acute phase — the gasping, disoriented grief of fresh bereavement — but grief at the distance of years, when it has become landscape rather than weather.
+
+The annotating hand, added sometime in the 1920s based on ink composition, has identified locations, dates, and occasionally offered corrections. Whether this annotator knew Voss personally, or was simply a scholar drawn to the manuscript's beauty, we cannot say. The annotations themselves have become part of the text.`},
+
+  meridian:{tag:'Exploration · 1867',full:false,title:'Meridian Notes',author:'Captain H. Alderton, R.N.',
+    excerpt:'14th April. Wind from the south-southwest. The coastline here refuses to resolve. We have charted it three times and produced three different maps. The men are beginning to notice.',
+    text:`Captain Henry Alderton commanded the survey vessel HMS Perseverance on a mission to chart the northern approaches to a channel whose name has been redacted from all known copies by Admiralty order in 1871. The reasons for the redaction are not stated.
+
+What survives of Alderton's field notes suggests a man of considerable scientific discipline who was, over the course of eight months at sea, slowly and with apparent awareness, losing his grip on ordinary perception. The early entries are spare, precise, professional. Latitude, longitude, depth soundings, weather observations.
+
+By midsummer, something has shifted. The entries grow longer. Alderton begins noticing things that cannot be charted: the way certain stretches of water seem to carry sound from impossible distances, the recurring appearance of a headland that does not appear on any known map and which, by his own account, vanishes when approached directly.`},
+
+  silence:{tag:'Mysticism · c. 1780',full:false,title:'On the Uses of Silence',author:"Sister Marguerite d'Arc",
+    excerpt:'Silence is not the absence of speech. It is a substance. It has weight, texture, temperature. The novice who treats it as mere emptiness will find it ungovernable.',
+    text:`The manual was found in 1933 during renovations to a Carmelite convent in the Burgundy region. Sealed within a cavity in the chapter house wall, it had been hidden — the archivist's best estimate — for approximately a century and a half.
+
+Sister Marguerite d'Arc is not listed in any extant convent register, which has led some scholars to suggest the name is a pseudonym. Others argue the registers were deliberately altered.
+
+What is beyond dispute is the document itself: 214 pages of dense, confident instruction in the interior life. Unlike the mystical writings of her contemporaries, Marguerite is not interested in visions or ecstasies. She is interested in methodology. Silence, in her hands, becomes a technology — something practiced, refined, and deployed with increasing precision.
+
+The chapter on what she calls "the second silence" — the silence beneath silence, audible only when ordinary quiet has been thoroughly inhabited — is unlike anything else in the contemplative tradition.`},
+
+  fever:{tag:'Journal · 1902',full:false,title:'The Fever Journals',author:'Anonymous [attrib. T. Hargreave]',
+    excerpt:'Day unknown. The fever has been instructive. I understand now that clarity and delirium are not opposites. They are the same aperture, opened to different magnitudes.',
+    text:`The attribution to Thomas Hargreave, a minor British essayist who did indeed spend time in Tangier around this period, rests on handwriting analysis and a single reference in a letter from his editor, who mentions receiving "peculiar notebooks from Morocco" that he declined to publish.
+
+The journals cover an illness of indeterminate length — the author loses count of days early in the text and never recovers it. What remains is a record of a mind operating under extreme pressure: feverish and precise by turns, lucid in its descriptions of hallucination, philosophical in its treatment of physical suffering.
+
+Hargreave (if it is Hargreave) seems almost grateful for the fever. It has stripped something away. The ordinarily impenetrable surface of things has become translucent. He can see through objects to their organizing principles. Whether this is insight or damage, he spends considerable pages attempting to determine.`},
+
+  atlas:{tag:'Psychology · 1948',full:false,title:'An Atlas of Interior Countries',author:'Prof. A. Wren · Miskatonic Univ. Press',
+    excerpt:'The country of Anticipation borders the country of Dread along a frontier that shifts nightly. By day the passage between them seems clear; by three in the morning it has moved again.',
+    text:`Professor A. Wren — the initial resists all attempts at expansion; no faculty record survives, and the publisher's archive was destroyed in a fire of suspicious origin in 1956 — produced this work during an apparently brief tenure at an institution whose academic reputation was, even then, contested.
+
+The Atlas is organized as a genuine geographical reference: a table of contents listing forty-seven "countries," an index of "notable features," and three fold-out maps which are, unfortunately, entirely abstract. The maps show topography without reference points — "accurate as to proportion and relationship," the preface explains, "though necessarily approximate as to absolute position."
+
+Each country receives a short entry: its borders, climate, native inhabitants, principal exports and imports, and a section on "hazards to the traveler." The hazards are described with a specificity that has led generations of readers to suspect Wren was writing from direct experience.`},
+
+  wormwood:{tag:'Herbalism · 1743',full:true,title:'The Wormwood Apothecary',author:'Helena Faust, Herbalist · Leipzig',
+    excerpt:'Every plant that heals also harms. This is not a paradox but a covenant. The same root that draws fever from a child, given in greater measure, will stop his heart. Dosage is the only morality in medicine.',
+    fullText:[
+      {t:'h',v:'Preface — In the Author\'s Hand'},
+      {t:'p',v:'I have practiced the art of healing plants for thirty-one years, the last twelve as the only reliable apothecary within four hours\' ride of Leipzig. In that time I have watched physicians dismiss what I know to be true, and I have watched their patients die of what I could have cured. This book is not for physicians. It is for the women who will come after me, who will know what to do with it.'},
+      {t:'p',v:'I have organized these forty-one plants not by their Latin names, which change with every scholar\'s vanity, but by their primary virtue: the thing they are most reliably good for, and the thing that will kill you if you misuse them. Both must be known. A healer who knows only the cure is a danger to her patients.'},
+      {t:'h',v:'I. Artemisia absinthium — Wormwood'},
+      {t:'p',v:'The plant for which this book is named. Wormwood grows wherever it pleases, on roadsides and in forgotten corners of gardens, as if it has decided that cultivation is beneath it. The leaves are silver-green, the taste is the bitterest thing in nature — more bitter than rue, more bitter than loss. This bitterness is the medicine.'},
+      {t:'p',v:'Virtue: Expels intestinal parasites with reliable efficiency. A tea of the dried leaves, taken for three mornings, will clear worms that have resisted every other remedy. I have used this preparation on children as young as four without ill effect, provided the dose is respected. One small cup. Not two.'},
+      {t:'p',v:'Danger: The oil of wormwood, concentrated, is a convulsant poison. It has been used in the distillation of absinthe, which the French drink with enthusiasm and then go mad. The thujone responsible is volatile and accumulates. I do not recommend the oil for any internal use. If a patient presents with wormwood poisoning, the treatment is cold water, rest, and prayer — in that order, prayer last.'},
+      {t:'p',v:'Personal note: My grandmother grew wormwood at every doorstep, believing it kept evil from entering. I do not know if she was right about evil. I know that moths will not cross a threshold where wormwood hangs, and I have come to think this is perhaps the same thing.'},
+      {t:'h',v:'II. Atropa belladonna — Deadly Nightshade'},
+      {t:'p',v:'The name is Italian: bella donna, beautiful woman. Ladies of Rome used the juice to dilate their pupils, making their eyes appear larger, more lustrous, more receptive. The effect works. It also causes blurred vision, sensitivity to light, and with sufficient dose, death. Beauty and danger have always been the same plant.'},
+      {t:'p',v:'Virtue: The alkaloids — atropine chief among them — are among the most useful substances I have ever worked with. Applied externally, atropine relaxes the involuntary muscles, relieving spasms of the gut, the bladder, the bronchial tubes. A dilute preparation has saved lives in croup. A skilled surgeon in Berlin told me he uses it before operations to slow secretions. I believe him.'},
+      {t:'p',v:'Danger: The lethal dose is not much larger than the therapeutic dose. This is the belladonna problem in its entirety. A child who eats the berries — which are sweet, which is the plant\'s only mercy and worst cruelty — will be dead by nightfall if not treated. Treatment: charcoal, immediately, and a physician if one can be found quickly enough. Do not induce vomiting. Do not wait.'},
+      {t:'h',v:'III. Valeriana officinalis — Valerian'},
+      {t:'p',v:'The great sedative. The plant that smells of unwashed socks and cures insomnia, which seems a fair trade. Valerian has been used since at least the time of Galen, who called it "phu" — apparently an expression of his feelings about the smell. I share them. The root, dried and prepared as a tincture, remains one of the safest and most effective preparations I know for the agitated mind.'},
+      {t:'p',v:'Virtue: Sleep disorders, anxiety, nervous palpitations, the kind of grief that will not let a person rest. I give it to those who have suffered great losses and cannot stop their minds from circling the wound. It does not heal grief. Nothing does. But it gives the grieving body a few hours of rest, which is sometimes enough to continue.'},
+      {t:'p',v:'Danger: Mild. Excessive use produces a paradoxical stimulant effect in some individuals — the very wakefulness it was meant to cure. This is not dangerous, only frustrating. Discontinue and wait three days. Also: cats find the smell irresistible and will destroy any preparation left unattended. This is not dangerous to the patient but can be expensive.'},
+      {t:'h',v:'Closing Note'},
+      {t:'p',v:'I am aware that in writing this book I am doing something for which I could, in a different time or place, have been burned. I am documenting the knowledge of women who have been called witches for possessing it. I am claiming expertise that the medical establishment reserves for men with Latin degrees and no practical experience. I do not care. The plants do not care about my credentials. Neither do the sick.'},
+      {t:'p',v:'Use this book carefully. Use it humbly. Understand that the forest knows more than I do, and that everything here is a beginning, not an ending. The healer who stops learning has already started to harm.\n\n— H.F., Leipzig, Autumn 1743'}
+    ]},
+
+  dreamer:{tag:'Oneirology · c. 9th Century',full:true,title:"The Dreamer's Codex",author:'Unknown · Byzantine',
+    excerpt:'The dream does not lie, but it does not speak plainly. It speaks as fire speaks — in light and destruction simultaneously, and the wise reader learns to stand at a distance sufficient to be illumined without being consumed.',
+    fullText:[
+      {t:'h',v:'Proem — On the Nature of Dreams'},
+      {t:'p',v:'Know first that not all dreams require interpretation. The dream of a hungry man who sees bread is hunger speaking in its own voice. The dream of a frightened child who sees monsters is fear with no need of translation. These dreams are the body\'s speech, and the body requires no interpreter.'},
+      {t:'p',v:'The dreams that require interpretation are those which arrive with unusual clarity, unusual weight, or unusual strangeness. When you wake from a dream remembering it entirely, as if you had read it in a book — this is the dream that means something. Write it down before the day dilutes it.'},
+      {t:'h',v:'Part I — Dreams of the Dead'},
+      {t:'p',v:'When the dead appear in dreams, the first question is: are they speaking or silent? The silent dead bring peace — they have come only to be seen, to confirm that they persist somewhere beyond our sight. Do not be troubled by the silent dead. Receive them as guests.'},
+      {t:'p',v:'The speaking dead are more complex. If they speak words of comfort, the dream is a mercy and no interpretation is needed. If they speak words of warning, attend carefully — write down the warning exactly and examine your waking life for what it might address. The dead are not prophets, but they sometimes see what the living cannot, which is the same thing.'},
+      {t:'h',v:'Part II — Dreams of Falling and Flight'},
+      {t:'p',v:'To fall in a dream is almost always to feel in waking life that something is escaping your control. The interpretation is straightforward, but its application requires honesty: what have you been refusing to acknowledge is falling?'},
+      {t:'p',v:'To fly in a dream is rarer and more significant. Low flight — skimming above the ground, barely clearing walls and trees — speaks of ambitions held too cautiously, of a life kept deliberately small. High flight, with the ground far below and the body entirely free, is the soul\'s report on its own potential. Take it seriously.'},
+      {t:'p',v:'To fall and then fly — to recover control in the descent and find yourself rising — is the rarest dream of all, and its meaning requires no commentary. You already know.'},
+      {t:'h',v:'Part III — Dreams of Houses'},
+      {t:'p',v:'The house in a dream is always the self. The rooms you know are the aspects of yourself you have explored; the rooms you have not entered are what remains undiscovered in your nature. Note carefully which rooms are locked, which are dark, and which you approach with fear.'},
+      {t:'p',v:'A house larger than any you have known, with rooms that extend beyond expectation, is a dream of untapped capacity. A house smaller than your own, crumbling or decayed, is a dream of neglect — of some part of yourself that has not been tended.'},
+      {t:'p',v:'The basement is always the unconscious. Do not be surprised by what you find there. Do not be ashamed of it. It has been there all along.'},
+      {t:'h',v:'Part IV — Dreams of Celestial Bodies'},
+      {t:'p',v:'The sun in a dream signifies the rational mind, the father, the known and visible order of things. When the sun is bright and steady, the rational self is well. When it is obscured, or behaves strangely — rising in the west, or appearing at midnight — there is some disorder in the dreamer\'s understanding of the world that deserves attention.'},
+      {t:'p',v:'The moon signifies the intuitive mind, the mother, the hidden and cyclical. A full moon in a dream is an invitation to trust what you feel over what you reason. A new moon — darkness where the moon should be — is a period of inner gestation. Something is forming that is not yet ready to be seen.'},
+      {t:'h',v:'Colophon'},
+      {t:'p',v:'This codex was compiled for the instruction of those who pay attention to their inner lives. It is not exhaustive. Dreams are as varied as the souls that produce them, and any compendium that claims otherwise is selling certainty it does not possess.'},
+      {t:'p',v:'The ultimate interpretive tool is not a book but the dreamer\'s own life, read with patience and without flinching. All the symbols point back to you. All of them, without exception, are asking the same question: what are you not yet willing to see?\n\n— Copied by the hand of the Athenaeum, from a Byzantine exemplar, shelf mark III.44.'}
+    ]},
+
+  seven:{tag:'Philosophy · c. 155 AD',full:true,title:'Seven Letters to a Young Stoic',author:'Marcus Pellucidus · Rome',
+    excerpt:'You write to me in distress about the cruelty of Fortune. I write back to remind you that Fortune is not an adversary — she is simply indifferent. Your distress is the mistake, not her behaviour.',
+    fullText:[
+      {t:'h',v:"Letter I — On Fortune's Indifference"},
+      {t:'p',v:"Dear Quintus, you are twenty-two years old and have just discovered that the world does not care about you. Permit me to congratulate you. This is the most important thing you will ever learn, and most men do not learn it until they are fifty, by which time they have spent three decades being surprised by suffering that was always inevitable."},
+      {t:'p',v:"Fortune is not cruel. Cruelty requires intention, and Fortune has none. She distributes her gifts and her disasters as the wind distributes leaves — without preference, without malice, without design. The leaf that falls in the mud has not been singled out. The leaf that lands on clear water is not being rewarded. They have simply fallen."},
+      {t:'p',v:"The Stoic does not attempt to earn Fortune's favour. He attempts to be the kind of person who flourishes regardless of where he falls. This is the whole of the philosophy, stated plainly. Everything else is elaboration."},
+      {t:'h',v:'Letter II — On Anger'},
+      {t:'p',v:"You describe an argument with your father that has left you sleepless with anger. I will tell you what anger is: it is the emotion of a man who believes the world has deviated from a plan he did not, in fact, make. Your father disappointed you because you had decided in advance how he should behave. He did not consult this decision. He is not obligated to."},
+      {t:'p',v:"This is not an argument for the acceptance of injustice. Injustice should be opposed. But it should be opposed with clarity and energy, not with anger. Anger muddies the mind. The man who acts from anger acts less effectively than the man who acts from calm purpose, and he is diminished by the acting."},
+      {t:'h',v:'Letter III — On the Fear of Death'},
+      {t:'p',v:"You say you are afraid of dying. Good. A man who is not afraid of dying has not thought about it carefully enough. But there is a difference between thinking about death with care and thinking about it with terror, and I want to help you find it."},
+      {t:'p',v:"Consider: before you were born, there was an infinity of time during which you did not exist. Were you suffering during that time? Were you diminished? You were not, because there was no you to suffer or be diminished. Death returns you to exactly that condition. The darkness before birth and the darkness after death are the same darkness, and you have already survived the first one without distress."},
+      {t:'h',v:'Letter IV — On Friendship'},
+      {t:'p',v:"A true friend, Quintus, is a person whose good you pursue without regard for what they can offer you in return. I know this sounds impractical — I know that in Rome, friendship is mostly the exchange of favours, the cultivation of useful connections, the maintenance of obligations. I am describing something rarer."},
+      {t:'p',v:"I am describing the friend you would defend when it cost you something to defend him. The friend whose suffering you feel as your own — not because it reflects on you, but because there is genuine affection between you, genuine attention. If you have one such friend in your life, you are wealthy beyond most men's accounting."},
+      {t:'h',v:'Letter V — On Work and Its Meaning'},
+      {t:'p',v:"You have accepted a position in the tax administration, which you describe as beneath you. I am not surprised — young men of good family always feel that the available work is beneath them, and they are usually wrong."},
+      {t:'p',v:"Work is not a vehicle for meaning. It is an opportunity for character. The question is not whether the work is worthy of you, but whether you are worthy of the work — whether you bring to it honesty, diligence, and care, or whether you bring resentment and the attitude of a man who is merely waiting for something better."},
+      {t:'h',v:'Letter VI — On Grief'},
+      {t:'p',v:"Your friend Gaius has died, and you write to me that you do not know how to feel about it. Grieve fully, Quintus. The Stoics did not counsel numbness — they counseled perspective. And perspective includes the acknowledgment that what has been lost was worth losing, that the grief is proportional to the love, and that grief is therefore a kind of testimony to how well you lived your friendship."},
+      {t:'p',v:"What the Stoic refuses is the grief that never ends — the conversion of loss into permanent identity. Gaius lived. You loved him. He is gone. These three things are all true, and the third does not negate the first two. When the grief has spoken what it has to say, you will know. Until then, let it speak."},
+      {t:'h',v:'Letter VII — On Growing Old'},
+      {t:'p',v:"This is my last letter to you for some time. So I want to say what I believe most essentially, stripped of all qualification. You will grow old. Your body will slow, your face will change, and you will find yourself, in some future decade, living in a self that your younger self would barely recognize. This is not tragedy. This is life doing exactly what it promised."},
+      {t:'p',v:"What I want for you is that you arrive at old age having spent your life well, not having spent it strategically. The old man who has lived well arrives at the end with a quality of inner settledness that cannot be faked and cannot be bought.\n\nYours in philosophy,\nMarcus Pellucidus\nRome, the Kalends of March"}
+    ]},
+
+  pale:{tag:'Fiction · 1919',full:true,title:'The Pale Cartographer',author:'Ingrid Solås · Oslo',
+    excerpt:'I came to map the Hardangervidda because no complete map existed, and no complete map existed because no one had stayed long enough in winter to finish one. I understand now why that is.',
+    fullText:[
+      {t:'h',v:'I. Arrival — October'},
+      {t:'p',v:"The cabin had been empty for three years. The key was under a stone to the left of the door, exactly as Andersen had promised, and the door itself swelled in its frame and required the full weight of my shoulder to open. Inside: cold, a mouse's nest in the corner, a stove that worked, three months of firewood stacked against the eastern wall. Someone had left a calendar on the table from 1916. I turned its face to the wall."},
+      {t:'p',v:"My instruments: three compasses, two barometers, a theodolite, a chronometer of reasonable accuracy, surveying chains, notebooks enough for twice the work, pencils, a camera I would soon discover was too cold to function reliably, and the instinct for landscape that I had been developing since I was fourteen and followed my father into the mountains outside Bergen for the first time. He taught me to read terrain as text. I am still reading."},
+      {t:'h',v:'II. November — The First Storm'},
+      {t:'p',v:"The storm arrived without significant warning on the third of November, which is earlier than the historical records suggested I should expect. The barometer fell through the afternoon, which I noted and continued working. By evening, the wind had begun."},
+      {t:'p',v:"I will not describe the storm in meteorological detail. I want instead to describe something more difficult to record: the quality of attention that a storm of that kind demands. You cannot think about anything else. You can only be exactly where you are, managing exactly what is in front of you. I found this clarifying in a way I had not anticipated. When it passed, I sat in the cabin's silence and felt, strangely, bereaved."},
+      {t:'h',v:'III. December — The Plateau in Winter'},
+      {t:'p',v:"There are days in the deep winter when the plateau becomes something that has no analogue in ordinary experience. The snow surface, wind-hardened and crystalline, reflects the low sun at angles that create a landscape of light I do not have the vocabulary to describe accurately. Blue shadows, yes — this is always said of winter light. But the blue of those shadows is not the blue of sky or water or anything I had seen before."},
+      {t:'p',v:"I began, in December, to understand why the map was incomplete. The plateau refuses to hold still. Not literally — it is, of course, geologically stable. But the light changes it hourly, and the snow changes it daily, and what I surveyed on a Tuesday is not quite the same landscape on a Friday. The map I am making is a map of a particular moment in a landscape that has no particular moment. It is always becoming."},
+      {t:'h',v:'IV. January — What the Plateau Teaches'},
+      {t:'p',v:"I have been alone now for nearly four months. I am not distressed by this. I am surprised not to be distressed by it, which is its own kind of revelation."},
+      {t:'p',v:"The plateau teaches patience, but this is almost too simple to say. What the plateau teaches more specifically is the difference between patience and resignation. Patience, as the plateau practices it, is the maintenance of full expectation and full attention across an indefinite period. The plateau expects spring with complete conviction while enduring winter with complete equanimity. It does not lower its standards. It waits. It knows what it is waiting for."},
+      {t:'h',v:'V. February — The Return of Light'},
+      {t:'p',v:"The days are lengthening noticeably now. The sun clears the southern ridge by nine in the morning and does not set until nearly four — six hours and fifty minutes of usable light, which seems to me extraordinary after January's three. I have been working from first light to last and covering ground quickly."},
+      {t:'p',v:"I am also aware of something shifting in myself that I cannot attribute to the map work. The months of silence have done something to the texture of my thinking. Thoughts arrive more slowly and stay longer. I examine them more carefully. I discard more of them. What remains is quieter and less certain and somehow more reliable than the busy, confident thinking I arrived with in October."},
+      {t:'h',v:'VI. March — Departure'},
+      {t:'p',v:"The map is finished. It is the most accurate topographical survey of the central Hardangervidda plateau that exists. I know this because I walked every meter of it myself, in weather that would have sent any reasonable surveyor home in November. I am proud of it in a way that I have not been proud of previous work — not because it is better technically, which it is, but because it cost me something real."},
+      {t:'p',v:"I am leaving tomorrow. I have packed the instruments, the notebooks, and the calendar from 1916, which I turned back face-up when I came to pack it and found that someone had written on the page for April: Kom tilbake. Come back. I do not know who wrote it. I am going to take it as a directive anyway.\n\nI will come back. The map I have made is accurate as of this winter. Next winter it will need revising. This is not a flaw in the work. It is the nature of living landscapes.\n\n— I.S., Hardangervidda, 14 March 1919"}
+    ]},
+
+  ossuary:{tag:'Meditation · c. 1650',full:false,title:'Notes from the Ossuary',author:'Brother Clement · Sedlec',
+    excerpt:'To work among bones is to work with patience. The bones do not complain. They have already surrendered everything that could complain, and what remains is simply matter, arranged as if to illustrate the lesson that all arrangement is temporary.',
+    text:`Brother Clement spent seven years as the custodian of the Sedlec Ossuary, a Cistercian charnel house outside Kutná Hora whose bones — the remains of some forty thousand plague dead — he was charged with organizing and cataloguing. His notes were discovered inside a hollowed missal in 1891.
+
+What strikes the modern reader first is the tenderness. Clement does not write about bones with horror or even solemnity. He writes about them the way a gardener writes about plants — with attention to particular characteristics, with a vocabulary of shapes and conditions, with the unconscious intimacy that comes from spending years in close company with something.
+
+He names some of the skulls. Not all — there are too many — but the unusual ones. A skull with a healed fracture he calls "the survivor." A small skull he calls "the child who liked looking up." He is aware this is projection. He does not stop doing it.
+
+The philosophical passages are the most remarkable. Clement was not an educated man by the standards of his day, but his proximity to death had produced in him a quality of thinking about mortality that the learned philosophers he had never read would have recognized as kin to their own.`},
+
+  alchemy:{tag:'Alchemy · c. 1580',full:false,title:'The Fifth Operation',author:'Unknown Alchemist · Prague',
+    excerpt:'Four operations are known and documented by every master of the art. The fifth is neither known nor documented, and for this reason alone I write it here, knowing that I may be the only practitioner ever to have arrived at it, and that I may be wrong.',
+    text:`The single folio page was found pressed inside a copy of Paracelsus donated to the Prague municipal library in 1882. The donor was unknown. The page itself pre-dates the Paracelsus volume by approximately a century, which suggests it was already traveling as a loose document before being hidden in a book.
+
+The text describes, in the peculiar shorthand of late Renaissance alchemy — numbers, symbols, and abbreviations that even specialists find difficult to decode — a laboratory process that does not match any known procedure in the alchemical literature. The four classical operations (calcination, dissolution, separation, conjunction) are mentioned only to be dismissed as insufficient. The fifth operation, the document claims, produces something that the author calls the "third substance" — neither the original matter nor its transformation, but something that emerges from the process itself.
+
+Scholars who have taken the document seriously argue that the "fifth operation" may be a description of what modern chemistry would call a catalytic reaction, discovered empirically by an anonymous practitioner three centuries before the concept existed.`},
+
+  correspondence:{tag:'Geography · 1910–1938',full:false,title:'The Unsolicited Correspondence',author:'Various · Collected',
+    excerpt:'Dear Sirs, I write to report the existence of a valley in the hills above Lhasa that does not appear on any British survey map and which I have visited on three separate occasions. I am aware of how this sounds. I ask only that the record show I reported it.',
+    text:`The Royal Geographical Society received, between 1910 and 1938, twenty-three letters from persons unknown — or from persons whose identities could not be verified — describing geographical features that appeared on no existing map. The Society's policy was to file such correspondence without response. A junior archivist named Whitfield preserved copies before the originals were destroyed during the Blitz.
+
+The letters describe, variously: a lake in the Ethiopian highlands that locals call "the mirror of heaven" and that reflects the sky at angles geometrically impossible for a flat surface; a passage through the Hindu Kush that shortens the journey between two known points by three days but which the author could not relocate; a city in the Libyan desert visible at dawn from a specific dune at a specific angle that he could not reconstruct.
+
+Cartographers who have examined the Whitfield copies vary in their assessments. Some cite optical illusions, unreliable memory, and the longstanding human tendency to misremember distances in featureless terrain. Others point out that the letters are remarkably specific in their useless details — the exact color of rock, the smell of water, the sound that wind made in a particular canyon — and that this kind of specificity is inconsistent with fabrication.`},
+
+  clock:{tag:'Inquiry · 1887',full:false,title:'A Treatise on Stopped Clocks',author:'Dr. P. Vanek · Prague',
+    excerpt:'My sample comprises sixty-one documented cases. In forty-seven, the attending physician or family member reports that a clock in the room stopped within thirty minutes of the patient\'s death. I am not yet prepared to explain this. I am prepared to say it is not coincidence.',
+    text:`Dr. Pavel Vanek was a Prague physician of good reputation who spent the last decade of his career investigating what he called "synchronistic cessation" — the tendency of mechanical clocks to stop at or near the moment of a nearby person's death. The treatise was self-published in 1887 in an edition of fifty copies, most of which he gave away to colleagues who received them with what he described in a letter as "polite embarrassment."
+
+Vanek was meticulous. His sixty-one cases include full documentation: the type of clock, its last known functioning time, the certified time of death, the distance between the clock and the deathbed, the number of witnesses, and the testimony of each. He excludes cases where the clock had been known to be unreliable, where someone might have stopped it deliberately (as was the custom), and where the timing overlap exceeded two hours.
+
+His proposed mechanisms are less convincing than his data. In a late footnote that he seems to have added reluctantly — the possibility that the phenomenon is real but that his proposed mechanisms are all wrong, and that the correct explanation has not yet been conceived.`},
+
+  marginalia:{tag:'Miscellany · 1400–1900',full:false,title:'Collected Marginalia, 1400–1900',author:'Various · Assembled by the Athenaeum',
+    excerpt:"In the margin of a 1542 edition of Pliny's Natural History, in a hand that scholars date to approximately 1600: \"This is wrong.\" No further annotation. No indication of which passage. The confident brevity of it is more unsettling than any elaboration would have been.",
+    text:`Marginalia — the notes, arguments, drawings, and confessions left in the margins of books by their readers — constitute one of the most intimate and most overlooked archives of human thought. A marginalist writes without audience. She writes in a space between the text and the edge of the page, in a provisional gap, never intending posterity.
+
+This collection was assembled from the Athenaeum's own holdings over a period of eleven years. We have transcribed only those marginal notes that met at least one of three criteria: that they disagreed with the text in an interesting way, that they revealed something significant about the reader's inner life, or that they were simply beautiful.
+
+Among the selections: a fifteenth-century monk's increasingly frustrated annotations to a theological treatise he was required to copy; a Victorian woman's single word — "No." — in the margin of a passage asserting women's limited intellectual capacity; a child's careful drawing of a horse in the margin of a legal document; and a seventeenth-century reader's note beside a passage on the immortality of the soul: "I want this to be true more than I have ever wanted anything."
+
+The marginalists are, in some sense, the Athenaeum's most honest authors. They wrote without knowing they were writing for us. Everything they left is real.`}
+};
+
+/* ── SCROLL LOCK ── */
+let _locks = 0;
+const lockScroll   = () => { if (++_locks === 1) document.body.style.overflow = 'hidden'; };
+const unlockScroll = () => { if (--_locks <= 0) { _locks = 0; document.body.style.overflow = ''; } };
+
+/* ── BOOK MODAL ── */
+const overlay   = document.getElementById('overlay');
+const mTag      = document.getElementById('mTag');
+const mTitle    = document.getElementById('mTitle');
+const mAuthor   = document.getElementById('mAuthor');
+const mExcerpt  = document.getElementById('mExcerpt');
+const mContent  = document.getElementById('mContent');
+const modalScroll = document.getElementById('modalScroll');
+
+function openBook(id) {
+  const b = BOOKS[String(id)];
+  if (!b) return;
+  mTag.textContent    = b.tag;
+  mTitle.textContent  = b.title;
+  mAuthor.textContent = b.author;
+  mExcerpt.textContent = b.excerpt;
+
+  if (b.full && b.fullText) {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-full-text';
+    wrap.innerHTML = '<div class="full-label">Complete Text — Fully Archived</div>' +
+      b.fullText.map(block =>
+        block.t === 'h'
+          ? `<h3>${block.v}</h3>`
+          : `<p>${block.v.replace(/\n/g,'<br>')}</p>`
+      ).join('');
+    mContent.innerHTML = '';
+    mContent.appendChild(wrap);
+  } else {
+    const pre = document.createElement('div');
+    pre.className = 'modal-preview';
+    pre.textContent = b.text;
+    mContent.innerHTML = '';
+    mContent.appendChild(pre);
+  }
+
+  overlay.classList.add('open');
+  lockScroll();
+  requestAnimationFrame(() => { modalScroll.scrollTop = 0; });
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  unlockScroll();
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+
+/* ── PAYMENT MODAL ── */
+const payOverlay = document.getElementById('payOverlay');
+
+function openPayModal() {
+  document.getElementById('payPhone').textContent = MPESA_NUMBER;
+  document.getElementById('payName').textContent  = MPESA_NAME;
+  const btn = document.getElementById('copyBtn');
+  btn.textContent = 'Copy Number to Clipboard';
+  btn.classList.remove('copied');
+  payOverlay.classList.add('open');
+  lockScroll();
+}
+
+function closePayModal() {
+  payOverlay.classList.remove('open');
+  unlockScroll();
+}
+
+document.getElementById('payClose').addEventListener('click', closePayModal);
+payOverlay.addEventListener('click', e => { if (e.target === payOverlay) closePayModal(); });
+
+document.getElementById('headerDonate').addEventListener('click', e => { e.preventDefault(); openPayModal(); });
+document.getElementById('modalDonate').addEventListener('click', openPayModal);
+
+document.getElementById('copyBtn').addEventListener('click', function() {
+  const raw = MPESA_NUMBER.replace(/\s/g, '');
+  navigator.clipboard.writeText(raw).then(() => {
+    this.textContent = 'Copied ✓';
+    this.classList.add('copied');
+    setTimeout(() => {
+      this.textContent = 'Copy Number to Clipboard';
+      this.classList.remove('copied');
+    }, 2600);
+  }).catch(() => {
+    prompt('Copy this number:', raw);
+  });
+});
+
+/* ── KEYBOARD ── */
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (payOverlay.classList.contains('open')) closePayModal();
+  else if (overlay.classList.contains('open')) closeModal();
+});
+
+document.querySelectorAll('.book-card').forEach(card => {
+  card.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      const id = card.getAttribute('onclick').match(/openBook\('(\w+)'\)/)?.[1];
+      if (id) openBook(id);
+    }
+  });
+});
+
+/* ── SEARCH ── */
+const searchInput   = document.getElementById('searchInput');
+const searchResults = document.getElementById('searchResults');
+const searchClear   = document.getElementById('searchClear');
+
+function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+function hl(text, q) {
+  if (!q) return text;
+  return text.replace(
+    new RegExp(`(${escapeRe(q)})`, 'gi'),
+    '<mark style="background:rgba(200,146,58,0.22);color:var(--amber);font-style:normal;">$1</mark>'
+  );
+}
+
+function getBodyText(b) {
+  if (b.full && b.fullText) return b.fullText.map(x => x.v).join(' ');
+  return b.text || '';
+}
+
+function renderSearch(q) {
+  q = q.trim();
+  searchClear.classList.toggle('visible', q.length > 0);
+
+  if (!q) { searchResults.classList.remove('open'); searchResults.innerHTML = ''; return; }
+
+  const ql = q.toLowerCase();
+  const hits = Object.entries(BOOKS).filter(([,b]) => {
+    const hay = [b.title, b.author, b.tag, b.excerpt, getBodyText(b)].join(' ').toLowerCase();
+    return hay.includes(ql);
+  });
+
+  if (!hits.length) {
+    searchResults.innerHTML = `<div class="s-empty">No texts found for "${q}"</div>`;
+  } else {
+    searchResults.innerHTML = hits.map(([id, b]) => {
+      const body = getBodyText(b);
+      const idx  = body.toLowerCase().indexOf(ql);
+      let snippet = '';
+      if (idx !== -1) {
+        const s = Math.max(0, idx - 36), e = Math.min(body.length, idx + q.length + 55);
+        snippet = (s > 0 ? '…' : '') + body.slice(s, e) + (e < body.length ? '…' : '');
+      }
+      const badge = b.full ? ' <span style="font-family:Cinzel,serif;font-size:0.54rem;color:var(--amber);letter-spacing:0.14em">· Full Text</span>' : '';
+      return `<div class="s-result" role="option" data-id="${id}">
+        <div class="s-result-title">${hl(b.title, q)}${badge}</div>
+        <div class="s-result-meta">${hl(b.author, q)}</div>
+        ${snippet ? `<div class="s-result-match">${hl(snippet, q)}</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  searchResults.classList.add('open');
+}
+
+searchResults.addEventListener('click', e => {
+  const r = e.target.closest('[data-id]');
+  if (!r) return;
+  const id = r.dataset.id;
+  searchResults.classList.remove('open');
+  searchInput.value = '';
+  searchClear.classList.remove('visible');
+  openBook(id);
+});
+
+searchInput.addEventListener('input', e => renderSearch(e.target.value));
+searchInput.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { searchResults.classList.remove('open'); searchInput.blur(); }
+});
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = '';
+  searchResults.classList.remove('open');
+  searchResults.innerHTML = '';
+  searchClear.classList.remove('visible');
+  searchInput.focus();
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.search-wrap')) searchResults.classList.remove('open');
+});
+</script>
+</body>
+</html>
