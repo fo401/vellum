@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Athenaeum — A Private Digital Archive</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
@@ -748,7 +749,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
 
 <div class="library" role="list">
 
-  <article class="book-card" role="listitem" onclick="openBook('umbra')" tabindex="0" aria-label="Open De Umbra et Luce">
+  <article class="book-card" role="listitem" data-book-id="umbra" tabindex="0" aria-label="Open De Umbra et Luce">
     <div class="spine" style="background:linear-gradient(to bottom,#8b3a2a,#4a1e12)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#1c1208,#251810)">
       <div class="cover-glyph">🜁</div>
@@ -765,7 +766,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('cartography')" tabindex="0" aria-label="Open The Cartography of Grief">
+  <article class="book-card" role="listitem" data-book-id="cartography" tabindex="0" aria-label="Open The Cartography of Grief">
     <div class="spine" style="background:linear-gradient(to bottom,#3a5a4a,#1a2d22)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#101812,#182010)">
       <div class="cover-glyph">🜃</div>
@@ -782,7 +783,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('meridian')" tabindex="0" aria-label="Open Meridian Notes">
+  <article class="book-card" role="listitem" data-book-id="meridian" tabindex="0" aria-label="Open Meridian Notes">
     <div class="spine" style="background:linear-gradient(to bottom,#5a4a1a,#30280a)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#1a1808,#22200e)">
       <div class="cover-glyph">🜂</div>
@@ -799,7 +800,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('silence')" tabindex="0" aria-label="Open On the Uses of Silence">
+  <article class="book-card" role="listitem" data-book-id="silence" tabindex="0" aria-label="Open On the Uses of Silence">
     <div class="spine" style="background:linear-gradient(to bottom,#3a2a4a,#1e1428)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#130e1c,#1c1428)">
       <div class="cover-glyph">🜄</div>
@@ -816,7 +817,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('fever')" tabindex="0" aria-label="Open The Fever Journals">
+  <article class="book-card" role="listitem" data-book-id="fever" tabindex="0" aria-label="Open The Fever Journals">
     <div class="spine" style="background:linear-gradient(to bottom,#5a3a1a,#30200a)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#1c1408,#251c0e)">
       <div class="cover-glyph">☿</div>
@@ -833,7 +834,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('atlas')" tabindex="0" aria-label="Open An Atlas of Interior Countries">
+  <article class="book-card" role="listitem" data-book-id="atlas" tabindex="0" aria-label="Open An Atlas of Interior Countries">
     <div class="spine" style="background:linear-gradient(to bottom,#2a3a5a,#141e30)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#0e1220,#141a2c)">
       <div class="cover-glyph">✦</div>
@@ -858,7 +859,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
 
 <div class="library" role="list">
 
-  <article class="book-card" role="listitem" onclick="openBook('wormwood')" tabindex="0" aria-label="Open The Wormwood Apothecary">
+  <article class="book-card" role="listitem" data-book-id="wormwood" tabindex="0" aria-label="Open The Wormwood Apothecary">
     <div class="badge-full">Full Text</div>
     <div class="spine" style="background:linear-gradient(to bottom,#4a6a2a,#28401a)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#121a08,#1c2810)">
@@ -876,7 +877,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('dreamer')" tabindex="0" aria-label="Open The Dreamer's Codex">
+  <article class="book-card" role="listitem" data-book-id="dreamer" tabindex="0" aria-label="Open The Dreamer's Codex">
     <div class="badge-full">Full Text</div>
     <div class="spine" style="background:linear-gradient(to bottom,#4a2a5a,#281430)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#120a1c,#1c1028)">
@@ -894,7 +895,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('seven')" tabindex="0" aria-label="Open Seven Letters to a Young Stoic">
+  <article class="book-card" role="listitem" data-book-id="seven" tabindex="0" aria-label="Open Seven Letters to a Young Stoic">
     <div class="badge-full">Full Text</div>
     <div class="spine" style="background:linear-gradient(to bottom,#6a3a1a,#401e0a)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#1e1008,#2c1810)">
@@ -912,7 +913,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('pale')" tabindex="0" aria-label="Open The Pale Cartographer">
+  <article class="book-card" role="listitem" data-book-id="pale" tabindex="0" aria-label="Open The Pale Cartographer">
     <div class="badge-full">Full Text</div>
     <div class="spine" style="background:linear-gradient(to bottom,#3a3a5a,#1e1e38)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#0e0e1c,#161628)">
@@ -938,7 +939,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
 
 <div class="library" role="list">
 
-  <article class="book-card" role="listitem" onclick="openBook('ossuary')" tabindex="0" aria-label="Open Notes from the Ossuary">
+  <article class="book-card" role="listitem" data-book-id="ossuary" tabindex="0" aria-label="Open Notes from the Ossuary">
     <div class="spine" style="background:linear-gradient(to bottom,#5a5a3a,#303020)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#181810,#222218)">
       <div class="cover-glyph">💀</div>
@@ -955,7 +956,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('alchemy')" tabindex="0" aria-label="Open The Fifth Operation">
+  <article class="book-card" role="listitem" data-book-id="alchemy" tabindex="0" aria-label="Open The Fifth Operation">
     <div class="spine" style="background:linear-gradient(to bottom,#6a4a1a,#40280a)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#1e1408,#2c1e0e)">
       <div class="cover-glyph">⚗</div>
@@ -972,7 +973,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('correspondence')" tabindex="0" aria-label="Open The Unsolicited Correspondence">
+  <article class="book-card" role="listitem" data-book-id="correspondence" tabindex="0" aria-label="Open The Unsolicited Correspondence">
     <div class="spine" style="background:linear-gradient(to bottom,#2a4a3a,#142818)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#0c1610,#141e16)">
       <div class="cover-glyph">✉</div>
@@ -989,7 +990,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('clock')" tabindex="0" aria-label="Open A Treatise on Stopped Clocks">
+  <article class="book-card" role="listitem" data-book-id="clock" tabindex="0" aria-label="Open A Treatise on Stopped Clocks">
     <div class="spine" style="background:linear-gradient(to bottom,#5a3a3a,#301818)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#1c1010,#281616)">
       <div class="cover-glyph">⌛</div>
@@ -1006,7 +1007,7 @@ footer p{font-size:0.7rem;color:var(--dim);font-style:italic;line-height:1.7}
     </div>
   </article>
 
-  <article class="book-card" role="listitem" onclick="openBook('marginalia')" tabindex="0" aria-label="Open Collected Marginalia">
+  <article class="book-card" role="listitem" data-book-id="marginalia" tabindex="0" aria-label="Open Collected Marginalia">
     <div class="spine" style="background:linear-gradient(to bottom,#3a2a1a,#201408)"></div>
     <div class="book-cover" style="background:linear-gradient(155deg,#120e08,#1c1610)">
       <div class="cover-glyph">✍</div>
@@ -1404,13 +1405,16 @@ document.addEventListener('keydown', e => {
   else if (overlay.classList.contains('open')) closeModal();
 });
 
-document.querySelectorAll('.book-card').forEach(card => {
-  card.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      const id = card.getAttribute('onclick').match(/openBook\('(\w+)'\)/)?.[1];
-      if (id) openBook(id);
-    }
+/* Single delegated click + keyboard handler for all book cards */
+document.querySelectorAll('.library').forEach(lib => {
+  lib.addEventListener('click', e => {
+    const card = e.target.closest('[data-book-id]');
+    if (card) openBook(card.dataset.bookId);
+  });
+  lib.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('[data-book-id]');
+    if (card) { e.preventDefault(); openBook(card.dataset.bookId); }
   });
 });
 
@@ -1429,10 +1433,14 @@ function hl(text, q) {
   );
 }
 
-function getBodyText(b) {
-  if (b.full && b.fullText) return b.fullText.map(x => x.v).join(' ');
-  return b.text || '';
-}
+/* Precompute search corpus once so renderSearch never rebuilds it */
+const BODY_TEXT_CACHE = Object.fromEntries(
+  Object.entries(BOOKS).map(([id, b]) => [
+    id,
+    b.full && b.fullText ? b.fullText.map(x => x.v).join(' ') : (b.text || '')
+  ])
+);
+function getBodyText(b, id) { return BODY_TEXT_CACHE[id] || ''; }
 
 function renderSearch(q) {
   q = q.trim();
@@ -1441,8 +1449,8 @@ function renderSearch(q) {
   if (!q) { searchResults.classList.remove('open'); searchResults.innerHTML = ''; return; }
 
   const ql = q.toLowerCase();
-  const hits = Object.entries(BOOKS).filter(([,b]) => {
-    const hay = [b.title, b.author, b.tag, b.excerpt, getBodyText(b)].join(' ').toLowerCase();
+  const hits = Object.entries(BOOKS).filter(([id, b]) => {
+    const hay = [b.title, b.author, b.tag, b.excerpt, getBodyText(b, id)].join(' ').toLowerCase();
     return hay.includes(ql);
   });
 
@@ -1450,7 +1458,7 @@ function renderSearch(q) {
     searchResults.innerHTML = `<div class="s-empty">No texts found for "${q}"</div>`;
   } else {
     searchResults.innerHTML = hits.map(([id, b]) => {
-      const body = getBodyText(b);
+      const body = getBodyText(b, id);
       const idx  = body.toLowerCase().indexOf(ql);
       let snippet = '';
       if (idx !== -1) {
@@ -1479,7 +1487,11 @@ searchResults.addEventListener('click', e => {
   openBook(id);
 });
 
-searchInput.addEventListener('input', e => renderSearch(e.target.value));
+let _searchTimer;
+searchInput.addEventListener('input', e => {
+  clearTimeout(_searchTimer);
+  _searchTimer = setTimeout(() => renderSearch(e.target.value), 150);
+});
 searchInput.addEventListener('keydown', e => {
   if (e.key === 'Escape') { searchResults.classList.remove('open'); searchInput.blur(); }
 });
